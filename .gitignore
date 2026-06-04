@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.env.*
+*.log
+*.pid
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+

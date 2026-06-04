@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codlean MES | AI Report Studio MVP</title>
+  <link rel="stylesheet" href="./src/ai-report-mvp.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">C</div>
+        <div>
+          <strong>Codlean MES</strong>
+          <span>AI Report Studio</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a class="active" href="#studio">Stüdyo</a>
+        <a href="#assistant">Türkçe Asistan</a>
+        <a href="#files">PDF / Excel</a>
+        <a href="#memory">Rapor Hafızası</a>
+        <a href="#architecture">Sistem Mimarisi</a>
+      </nav>
+
+      <div class="connection-card">
+        <div class="live-dot"></div>
+        <div>
+          <strong>Veri kaynakları hazır</strong>
+          <span>MES events, ERP PRD, geçici dosya işleme</span>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="header">
+        <div>
+          <p class="eyebrow">Semantic layer + grafik builder + Türkçe AI asistan</p>
+          <h1>Veriyi seç, soruyla rapora çevir, onayla ve dashboard'a kaydet.</h1>
+        </div>
+        <div class="header-actions">
+          <button class="secondary-button" id="simulateFile">Excel analizi simüle et</button>
+          <button class="primary-button" id="approveReport">Onayla ve kaydet</button>
+        </div>
+      </header>
+
+      <section class="intent-console" aria-label="Doğal dil rapor üretimi">
+        <div class="intent-copy">
+          <span>AI komut merkezi</span>
+          <strong>Ne üretmek istiyorsunuz?</strong>
+        </div>
+        <form id="intentForm" class="intent-form">
+          <input id="intentInput" type="text" value="Son 30 günde en çok duran makineleri kök nedenleriyle raporla">
+          <button type="submit">Rapor üret</button>
+        </form>
+        <div class="intent-presets">
+          <button data-intent="Mart ayı satış grafiğini ürün bazında oluştur">Satış grafiği</button>
+          <button data-intent="Bu Excel dosyasına uygun grafik ve yönetici özeti çıkar">Dosyadan rapor</button>
+          <button data-intent="Geçen ayki OEE raporuyla bugünkü durumu karşılaştır">Geçmişle karşılaştır</button>
+        </div>
+      </section>
+
+      <section class="kpi-strip">
+        <div><span>OEE</span><strong id="kpiOee">68.8%</strong><small>iyileştirme fırsatı</small></div>
+        <div><span>Duruş</span><strong id="kpiStop">292 dk</strong><small>öncelikli kayıp</small></div>
+        <div><span>Fire</span><strong id="kpiScrap">2.8%</strong><small>son 7 gün</small></div>
+        <div><span>Enerji</span><strong id="kpiEnergy">0.21 kWh</strong><small>parça başına</small></div>
+      </section>
+
+      <section id="studio" class="studio-layout">
+        <section class="panel catalog-panel">
+          <div class="panel-title">
+            <div>
+              <span>01</span>
+              <h2>Semantic Veri Kataloğu</h2>
+            </div>
+            <small>ham tablo değil, iş alanı</small>
+          </div>
+
+          <div class="source-tabs" role="tablist" aria-label="Veri kaynağı">
+            <button class="active" data-source="mes" type="button">MES</button>
+            <button data-source="erp" type="button">ERP</button>
+            <button data-source="file" type="button">Dosya</button>
+            <button data-source="saved" type="button">Hafıza</button>
+          </div>
+
+          <label>
+            Veri seti
+            <select id="dataset">
+              <option value="oee">Makine verimliliği</option>
+              <option value="downtime">Duruş analizi</option>
+              <option value="scrap">Hatalı üretim</option>
+              <option value="energy">Enerji / üretim</option>
+              <option value="purchase">Satın alma kalite karşılaştırması</option>
+            </select>
+          </label>
+
+          <label>
+            Alan ara
+            <input id="fieldSearch" type="search" placeholder="duruş, ürün, satış, fire...">
+          </label>
+
+          <div class="field-list" id="fieldList"></div>
+        </section>
+
+        <section class="panel builder-panel">
+          <div class="panel-title">
+            <div>
+              <span>02</span>
+              <h2>Grafik ve Rapor Tasarla</h2>
+            </div>
+            <small>seçimler canlı uygulanır</small>
+          </div>
+
+          <div class="builder-grid">
+            <label>
+              Karşılaştır
+              <select id="xAxis"></select>
+            </label>
+            <label>
+              Ölçüm
+              <select id="yAxis"></select>
+            </label>
+            <label>
+              Kırılım
+              <select id="breakdown"></select>
+            </label>
+            <label>
+              Tarih
+              <select id="dateRange">
+                <option value="today">Bugün</option>
+                <option value="yesterday">Dün</option>
+                <option value="7">Son 7 gün</option>
+                <option value="30" selected>Son 30 gün</option>
+              </select>
+            </label>
+            <label>
+              Grafik
+              <select id="chartType">
+                <option value="bar">Bar</option>
+                <option value="line">Trend</option>
+                <option value="donut">Dağılım</option>
+                <option value="table">Tablo</option>
+                <option value="3d">3D sunum</option>
+              </select>
+            </label>
+            <label>
+              Tema
+              <select id="palette">
+                <option value="teal">Kurumsal</option>
+                <option value="amber">Fırsat</option>
+                <option value="coral">Risk</option>
+                <option value="indigo">Sunum</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="template-row">
+            <button data-template="oee" type="button">OEE fırsat haritası</button>
+            <button data-template="downtime" type="button">Duruş kök neden</button>
+            <button data-template="scrap" type="button">Fire maliyeti</button>
+            <button data-template="energy" type="button">Enerji yoğunluğu</button>
+          </div>
+        </section>
+
+        <section class="panel output-panel">
+          <div class="report-toolbar">
+            <div>
+              <p class="status-pill" id="draftStatus">Taslak rapor</p>
+              <h2 id="chartTitle">Makine Bazlı OEE Fırsat Haritası</h2>
+              <p id="chartMeta">Son 30 gün | makine karşılaştırması</p>
+            </div>
+            <div class="chart-tools">
+              <button id="explainChart" type="button">Yorumla</button>
+              <button id="exportReport" type="button">Export</button>
+              <button id="saveChart" type="button">Kaydet</button>
+            </div>
+          </div>
+
+          <canvas id="chartCanvas" width="1040" height="430"></canvas>
+          <div id="chartTable" class="chart-table" hidden></div>
+
+          <div class="insight-row">
+            <div><span>En iyi</span><strong id="bestValue">Montaj-04</strong></div>
+            <div><span>Riskli alan</span><strong id="riskValue">Pres-03</strong></div>
+            <div><span>Ortalama</span><strong id="avgValue">68.8</strong></div>
+            <div><span>Aksiyon</span><strong id="actionValue">Kök neden aç</strong></div>
+          </div>
+        </section>
+
+        <aside id="assistant" class="panel assistant-panel">
+          <div class="panel-title">
+            <div>
+              <span>03</span>
+              <h2>Türkçe Karar Asistanı</h2>
+            </div>
+            <small>SQL + grafik + doküman</small>
+          </div>
+
+          <div class="agent-plan" id="agentPlan">
+            <div class="done"><strong>1. Niyet</strong><span>Grafik ve rapor isteği</span></div>
+            <div class="done"><strong>2. Veri</strong><span>Semantic alanlar seçildi</span></div>
+            <div><strong>3. Onay</strong><span>Kullanıcı kaydı bekleniyor</span></div>
+          </div>
+
+          <div class="chat-window" id="chatWindow">
+            <div class="message bot">Seçili raporu yorumlamaya hazırım. Bir soru seçebilir veya kendi sorunuzu yazabilirsiniz.</div>
+          </div>
+
+          <div class="quick-prompts">
+            <button data-question="Bu grafikte en büyük kayıp nerede?" type="button">En büyük kayıp</button>
+            <button data-question="Kök neden için neye bakmalıyım?" type="button">Kök neden</button>
+            <button data-question="Yöneticiye toplantı özeti çıkar." type="button">Toplantı özeti</button>
+          </div>
+
+          <form class="chat-input" id="chatForm">
+            <input id="chatQuestion" type="text" placeholder="Örn: Dün en fazla duruş hangi makinede?">
+            <button type="submit">Sor</button>
+          </form>
+        </aside>
+      </section>
+
+      <section id="architecture" class="architecture-section">
+        <div class="architecture-header">
+          <div>
+            <p class="eyebrow">İnteraktif sistem anlatımı</p>
+            <h2>Soru, güvenli veriden geçip grafiğe ve Türkçe rapora dönüşür.</h2>
+            <p>Bu alan müşteriye sistemin sadece chatbot olmadığını; denetlenebilir, çok müşterili ve üretim verisine bağlı bir karar katmanı olduğunu gösterir.</p>
+          </div>
+          <div class="request-card">
+            <span>Örnek kullanıcı isteği</span>
+            <strong>Geçen ay en çok duruş yapan 3 makinenin grafiğini ve yönetici özetini çıkar.</strong>
+          </div>
+        </div>
+
+        <div class="architecture-grid">
+          <section class="panel architecture-map-panel">
+            <div class="panel-title">
+              <div>
+                <span>07</span>
+                <h2>Veri Yolculuğu</h2>
+              </div>
+              <small>tıklanabilir akış</small>
+            </div>
+
+            <div class="safety-badges" aria-label="Güvenlik rozetleri">
+              <span>Read-only</span>
+              <span>Tenant güvenli</span>
+              <span>SELECT-only</span>
+              <span>LLM matematik yapmaz</span>
+              <span>Veri dışarı çıkmaz</span>
+            </div>
+
+            <div class="architecture-flow" id="architectureFlow"></div>
+          </section>
+
+          <aside class="panel architecture-detail-panel" aria-live="polite">
+            <div class="panel-title">
+              <div>
+                <span>08</span>
+                <h2 id="architectureDetailTitle">React UI</h2>
+              </div>
+              <small id="architectureDetailTag">kullanıcı katmanı</small>
+            </div>
+
+            <div class="detail-stack" id="architectureDetail"></div>
+          </aside>
+        </div>
+
+        <div class="architecture-lanes">
+          <section class="panel">
+            <div class="lane-title"><span>1</span><strong>Veri Yolculuğu</strong></div>
+            <p>Kullanıcı seçim yapar veya soru sorar. Sistem niyeti yapılandırır, güvenli veri yolundan geçirir, sonucu grafik ve rapor olarak döndürür.</p>
+          </section>
+          <section class="panel">
+            <div class="lane-title"><span>2</span><strong>Güvenlik Katmanları</strong></div>
+            <p>Tenant filtresi, read-only kullanıcı, SQL doğrulama ve izinli semantic alanlar LLM'den bağımsız olarak uygulanır.</p>
+          </section>
+          <section class="panel">
+            <div class="lane-title"><span>3</span><strong>Bileşen Detayları</strong></div>
+            <p>Vanna ve Cube kesin bağımlılık değil, PoC katmanıdır. Çekirdek karar: güvenli semantic layer, deterministic hesaplama ve Türkçe yorumdur.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="support-grid">
+        <section class="panel security-panel">
+          <div class="panel-title">
+            <div>
+              <span>04</span>
+              <h2>Güvenli Veri Yolu</h2>
+            </div>
+            <small>read-only</small>
+          </div>
+          <div class="security-list">
+            <div><strong>Semantic allowlist</strong><span>Kullanıcı yalnızca izinli iş alanlarını görür.</span></div>
+            <div><strong>SQL validator</strong><span>SELECT-only, tenant filtresi, timeout ve LIMIT.</span></div>
+            <div><strong>Onaylı kayıt</strong><span>AI çıktısı kullanıcı onayından sonra kaydedilir.</span></div>
+          </div>
+          <button class="query-toggle" id="queryToggle" type="button">Teknik sorgu detayını göster</button>
+          <pre id="queryPreview"></pre>
+        </section>
+
+        <section id="files" class="panel file-panel">
+          <div class="panel-title">
+            <div>
+              <span>05</span>
+              <h2>PDF / Excel'den İçgörü</h2>
+            </div>
+            <small>geçici işleme</small>
+          </div>
+          <div class="file-flow">
+            <div class="upload-zone" id="uploadZone">
+              <strong>Mart Kalite ve Maliyet Raporu.xlsx</strong>
+              <span>Tablolar bulundu: ürün, fiyat, fire, tedarikçi. Dosya işlem sonrası silinecek.</span>
+            </div>
+            <div class="doc-suggestions">
+              <button data-doc="scrap" type="button">Fire maliyeti grafiği</button>
+              <button data-doc="purchase" type="button">Kalite / alım fiyatı</button>
+              <button data-doc="energy" type="button">Enerji yoğunluğu</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="memory" class="panel memory-panel">
+          <div class="panel-title">
+            <div>
+              <span>06</span>
+              <h2>Rapor Hafızası</h2>
+            </div>
+            <small>geçmişi hatırlar</small>
+          </div>
+          <div class="saved-list" id="savedList">
+            <div><strong>Vardiya OEE Özeti</strong><span>her sabah 08:30 | dashboard</span></div>
+            <div><strong>Duruş Kök Neden Panosu</strong><span>bakım ekibi | geçen ayla kıyaslanabilir</span></div>
+            <div><strong>Enerji Yoğunluğu Takibi</strong><span>haftalık yönetim | export hazır</span></div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="./src/ai-report-mvp.js"></script>
+</body>
+</html>

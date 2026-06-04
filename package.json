@@ -1,0 +1,10 @@
+{
+  "name": "ai-report-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Codlean MES AI Report Studio standalone MVP",
+  "scripts": {
+    "start": "python3 -m http.server 5177"
+  }
+}
+
